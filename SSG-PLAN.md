@@ -1,0 +1,19 @@
+# Phase 2 — prerender grummans.blog as static HTML
+
+## Decision and boundaries
+
+Keep the current Vue 3/Vite/Tailwind/Gruvbox UI, Markdown authoring in `content/posts/*.md`, and Docker/Nginx + GHCR workflows. Replace only the SPA build with Vite SSG (`vite-ssg` with Vue Router; `@unhead/vue` if needed for per-post head tags). Do not migrate to Astro, add a backend/CMS, import old posts, change the public routes, create/push a GitHub repo, build/push an image or deploy to `.48`. Existing `PLAN.md` records the earlier SPA phase; this document supersedes its SPA/SEO limitation. Blog currently has zero posts; do not ship a fake article.
+
+## Implementation seams
+
+1. Change `src/main.ts`, router/export boundaries and `package.json`/lockfile so production build does typecheck plus `vite-ssg build`, not `vite build`; preserve `npm run dev`, client-side navigation, tags, Search and theme switching. Reuse `build/content.ts` and `src/posts.ts` rather than building another Markdown pipeline. Source route generation from the exact same validated Markdown data; generate `/`, `/posts`, `/about`, `/tags`, `/search`, every `/posts/:slug`, and every `/tags/:tag`, including when there are no posts/tags. Never emit raw `:slug`/`:tag` template paths. Slug collision and invalid frontmatter should still fail build.
+2. Make SSR safe: no `window`, `document`, `localStorage`, `navigator`, current time or browser-only APIs during server rendering. Browser-only behavior runs on client/mount. Avoid server/client hydration mismatch (especially Home time-of-day greeting and Header theme button). Keep the visual design and interactions rather than replacing pages with placeholders. Unknown post slug may remain the existing in-app not-found state; do not claim a real server 404 until verified.
+3. Each article's generated HTML must contain its visible title, date, tags and actual Markdown-rendered body **in the HTML source**, plus route-specific `<title>`, meta description and basic social preview tags (og:title, og:description, og:type); description may fall back to a meaningful generic value when not specified. Base pages should also have meaningful titles/descriptions. Do not invent an absolute canonical URL or og:url before a production domain is supplied. Preserve raw-HTML escaping and the XSS guard for search/fences.
+4. Ensure generated filenames and Nginx deep links work for `/posts/<slug>` and `/tags/<tag>` with or without trailing slash. Static assets still load when a nested route is opened directly. Keep workflows and Dockerfile building the new output (they already invoke `npm run build`). Update README to explain how static generation works, generated paths, SEO/link-preview improvement and remaining limits; remove stale claims that all pages are a client-only SPA.
+
+## Verification/acceptance
+
+- `npm ci`, `npm test`, `npm run build` pass with zero posts. `dist/` contains real route HTML for `/`, `/posts`, `/about`, `/tags`, `/search`; HTML body contains actual view content rather than an empty `#app` shell.
+- Temporarily use a valid Markdown fixture to prove `dist/posts/<slug>/index.html` (or equivalent working direct route) and `dist/tags/<tag>/index.html` are generated with article text, correct title/description/social metadata, and escaped hostile raw HTML. Remove any temporary published fixture afterward. A bad date/title still fails the build naming the file.
+- Verify browser navigation + hydration on at least a base route and nested article route, with no console errors; theme and Search still work. Prefer a small automated smoke assertion for generated files/meta and a focused test for dynamic route enumeration; no large test framework.
+- If Docker is unavailable, report it rather than claiming Nginx/image is tested. Do not commit, push, publish, or deploy without owner approval.

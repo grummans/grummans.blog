@@ -1,0 +1,59 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gruvbox-light-bg text-gruvbox-light-fg font-mono transition-colors duration-300;
+  }
+  
+  html.dark body {
+    @apply bg-gruvbox-dark-bg text-gruvbox-dark-fg;
+  }
+}
+
+@layer utilities {
+  .blinking-cursor {
+    display: inline-block;
+    width: 1ch;
+    height: 1.2em;
+    background-color: currentColor;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+}
+
+/* Markdown code blocks, including the fence container rendered at build time */
+.markdown-body pre {
+  margin: 1.5em 0;
+  padding: 1.25em;
+  border-radius: 0.5rem;
+  border: 1px solid theme('colors.gruvbox.light.bg2');
+  background-color: theme('colors.gruvbox.light.bg0_h');
+  overflow-x: auto;
+}
+
+html.dark .markdown-body pre {
+  border-color: theme('colors.gruvbox.dark.bg1');
+  background-color: theme('colors.gruvbox.dark.bg0_h');
+}
+
+.markdown-body pre code {
+  padding: 0;
+  border-width: 0;
+  background-color: transparent;
+  color: inherit;
+}
+
+/* The fence wrapper owns the frame, so its inner <pre> stays flat */
+.markdown-body .code-block-container pre {
+  margin: 0;
+  border: none;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background-color: transparent;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
