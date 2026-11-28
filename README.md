@@ -152,8 +152,11 @@ The image is Nginx on port 5173 serving `dist/` as non-root.
 - `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `npm run build` on pull requests and on
   `main`. After a successful build on `main` (or a manual CI run on `main`), it calls the reusable
   `.github/workflows/publish.yml` to push `ghcr.io/<owner>/<repo>` (`latest` and the commit SHA).
-  Publish never runs for pull requests or after a failed test/build; it uses `GITHUB_TOKEN` with
+  Publish never runs for pull requests or after a failed test/build. It builds the image locally,
+  blocks publication if Trivy finds HIGH/CRITICAL OS or library vulnerabilities, then logs in and pushes
+  the exact scanned image. The scanner's vulnerability database must be reachable. Publish uses `GITHUB_TOKEN` with
   `contents: read` and `packages: write` only in the publish job.
+  Dependabot checks pinned GitHub Actions weekly for updates.
 
 Nothing deploys itself. Publishing an image is the end of the pipeline; pulling it onto the server is
 a manual step.
