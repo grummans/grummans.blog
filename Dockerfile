@@ -2,8 +2,8 @@
 # Stage 1: Build the application
 # ===============================
 
-ARG NODE_VERSION=24.7.0-alpine
-ARG NGINX_VERSION=alpine3.22
+ARG NODE_VERSION=24-alpine
+ARG NGINX_VERSION=alpine3.24
 
 # Use a lightweight Node.js image for building the application
 FROM node:${NODE_VERSION} AS builder
@@ -28,6 +28,9 @@ RUN npm run build
 # Use a lightweight Nginx image to serve the built application
 FROM nginxinc/nginx-unprivileged:${NGINX_VERSION} AS runner
 
+USER root
+# Pull patched Alpine packages at build time; the scanner gates publication.
+RUN apk upgrade --no-cache
 # Use a built-in non-root user for better security
 USER nginx
 
