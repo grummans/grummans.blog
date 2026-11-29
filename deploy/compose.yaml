@@ -1,0 +1,9 @@
+name: personal-blog
+services:
+  blog:
+    image: ghcr.io/grummans/grummans.blog:${BLOG_SHA:?set BLOG_SHA in .env}
+    restart: unless-stopped
+    ports:
+      - "18933:5173"
+    security_opt:
+      - no-new-privileges:true

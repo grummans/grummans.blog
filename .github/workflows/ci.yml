@@ -44,3 +44,40 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/publish.yml
+
+  deploy:
+    needs: publish
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    concurrency:
+      group: personal-blog-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Skip superseded commit
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api repos/grummans/grummans.blog/commits/main --jq .sha)" = "$GITHUB_SHA" ]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Join Headscale tailnet
+        if: steps.latest.outputs.deploy == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          authkey: ${{ secrets.BLOG_HEADSCALE_AUTHKEY }}
+          args: --login-server=https://headscale.grummans.dev --advertise-tags=tag:blog-deploy --accept-dns=false
+
+      - name: Deploy the published commit
+        if: steps.latest.outputs.deploy == 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.BLOG_DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/blog-deploy
+          chmod 600 ~/.ssh/blog-deploy
+          printf '%s\n' '[100.64.0.4]:2719 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHHdvfAIo0fyV3tyYFETjSlY3zlJ8kdsgC9gD4qMzzVE' > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -i ~/.ssh/blog-deploy -p 2719 grummans@100.64.0.4 "deploy $GITHUB_SHA"

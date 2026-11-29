@@ -158,8 +158,13 @@ The image is Nginx on port 5173 serving `dist/` as non-root.
   `contents: read` and `packages: write` only in the publish job.
   Dependabot checks pinned GitHub Actions weekly for updates.
 
-Nothing deploys itself. Publishing an image is the end of the pipeline; pulling it onto the server is
-a manual step.
+On `main`, the deploy job starts only after publishing succeeds. It joins Headscale with an ephemeral,
+  tagged CI node, then uses a restricted SSH key to run `deploy/deploy.sh` on server `100.64.0.4`.
+  The server pulls the full commit-SHA image, updates `personal-blog/.env`, checks the homepage,
+  and restores the previous SHA if the new deployment fails. The Compose template is in
+  `deploy/compose.yaml`; the server copy lives at `/home/grummans/personal-blog/compose.yaml`.
+  `BLOG_HEADSCALE_AUTHKEY` and `BLOG_DEPLOY_SSH_KEY` are GitHub Actions secrets; renew the
+  Headscale pre-auth key before its 90-day expiration. Telegram notifications are not configured yet.
 
 ## Limitations
 
