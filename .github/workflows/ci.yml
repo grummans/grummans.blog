@@ -69,7 +69,7 @@ jobs:
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
           authkey: ${{ secrets.BLOG_HEADSCALE_AUTHKEY }}
-          args: --login-server=https://headscale.grummans.dev --advertise-tags=tag:blog-deploy --accept-dns=false
+          args: --login-server=https://headscale.grummans.dev --accept-dns=false
 
       - name: Deploy the published commit
         if: steps.latest.outputs.deploy == 'true'
