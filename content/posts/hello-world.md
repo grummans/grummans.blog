@@ -1,41 +1,16 @@
 ---
-title: "Hello, World — viết ít code hơn, viết nhiều hơn"
-date: 2026-11-28
-description: "Một bài viết mẫu để xem giao diện, Markdown và đoạn mã hiển thị như thế nào."
-tags: [Markdown, Blog]
+title: "Hello, World"
+date: 2026-11-30
+description: "Mình bắt đầu lại blog cá nhân: giữ giao diện yêu thích, bớt code và viết nhiều hơn."
+tags: [blog]
 ---
 
-Mình bắt đầu lại blog này với một ý tưởng đơn giản: **viết bài bằng Markdown**, đưa lên Git, rồi để CI tạo trang tĩnh. Không còn cần mở trang quản trị chỉ để đăng vài dòng ghi chép.
+Xin chào mọi người, mọi thứ vẫn ổn cả chứ?
 
-## Cách một bài viết được tạo
+Mình đã nghĩ đến chuyện làm một blog cá nhân từ khoảng một năm trước, và cũng đã bắt tay vào làm. Nhưng chẳng hiểu sao lúc ấy mình lại chọn xây một dự án khá cồng kềnh, over-engineering đúng nghĩa. Công sức viết code và bảo trì còn nhiều hơn cả thời gian nghĩ xem mình sẽ viết gì. Thế là dự án nằm im suốt tám tháng.
 
-Mỗi bài là một file trong `content/posts/`. Phần đầu file chứa `title`, `date` và các trường tùy chọn như `description`, `tags`; phần sau là nội dung Markdown.
+Lần này, mình quyết định làm lại trên nền dự án cũ: giữ giao diện mà mình cực kỳ thích (mình là fan của Neovim và colorscheme `Gruvbox`), còn những phần khác thì đơn giản hóa hết mức có thể. Tạ ơn Chúa, mọi chuyện cũng ổn thỏa. Và giờ mình đã viết được những dòng đầu tiên ở đây. Mình chỉ muốn việc viết và đăng bài thật đơn giản, tự động nhất có thể — vì mình là một thằng lười ^^.
 
-1. Viết bài trong một file `.md`.
-2. Chạy `npm run dev` để xem trước kết quả.
-3. Commit và push khi bài đã sẵn sàng.
+Hà Nội đang đón tháng cuối năm bằng những cơn gió lạnh. Mình thích cảm giác này, thích mùa đông và những hàng khoai, ngô nướng ven đường mỗi tối đi làm về. Đã lâu rồi mình không còn thấy một mùa đông đúng nghĩa ở thủ đô; có năm mùa đông mà cứ như mùa hè -.-
 
-> Build less, maintain less, write more.
-
-## Một đoạn mã mẫu
-
-Khối mã có tô màu cú pháp và nút **Copy**:
-
-```ts
-const post = {
-  title: 'Hello, World',
-  published: true,
-}
-
-console.log(post.title)
-```
-
-Có thể dùng *chữ nghiêng*, **chữ đậm**, `mã trong dòng`, danh sách và liên kết như [trang About](/about).
-
-| Nội dung | Cú pháp |
-| --- | --- |
-| Tiêu đề | `## Tiêu đề` |
-| Liên kết | `[Nhãn](https://example.com)` |
-| Hình ảnh | `![Mô tả](/images/ten-anh.png)` |
-
-Ảnh thật, nếu có, hãy đặt trong `public/images/` rồi tham chiếu bằng đường dẫn bắt đầu bằng `/images/`.
+Giữ gìn sức khỏe nhé! ^^
